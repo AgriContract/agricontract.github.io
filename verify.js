@@ -49,16 +49,42 @@ function show(v) {
   row(k, '② ដីធៀបនឹង CDB', '② Cashew land vs CDB', !ch.maff ? 'Can’t check' : land.status === 'ok' ? `✓ ${num(land.maff_ha)} ≤ ${num(land.cdb_ha)} ha`
     : land.status === 'over' ? `! ${num(land.maff_ha)} > ${num(land.cdb_ha)} ha` : 'No CDB data');
 
-  add(main, 'p', `ពិនិត្យនៅ / Checked: ${when(v.checked_at)} (Cambodia time). ព័ត៌មាននេះមកពីកម្មវិធីផ្ទាល់ មិនមែនពីក្រដាសទេ។ / This comes live from the app, not from the paper.`, 'foot');
+  const source = window.agriBrowserReady
+    ? 'កិច្ចសន្យាសាកល្បងនេះរក្សាទុកក្នុងកម្មវិធីរុករកនេះ។ / This demo contract is saved in this browser.'
+    : 'ព័ត៌មាននេះមកពី AgriContract។ / This result comes from AgriContract.';
+  add(main, 'p', `ពិនិត្យនៅ / Checked: ${when(v.checked_at)} (Cambodia time). ${source}`, 'foot');
 }
 
-function fail() {
-  const main = document.querySelector('main'); main.replaceChildren();
-  const s = add(main, 'div', null, 'status s-bad');
-  add(s, 'b', '✗ រកមិនឃើញកិច្ចសន្យា'); add(s, 'b', 'Contract not found');
-  add(s, 'small', 'QR នេះមិនត្រឹមត្រូវ ឬឯកសារអាចជាក្លែងក្លាយ។ / This QR is not valid, or the paper may be fake.');
+function showError(status) {
+  const missing = status === 404;
+  const localMiss = missing && window.agriBrowserReady;
+  const box = el('div', null, missing && !localMiss ? 'status s-bad' : 'status s-warn');
+  document.querySelector('main').replaceChildren(box);
+  if (missing) {
+    add(box, 'b', localMiss ? 'រកមិនឃើញកិច្ចសន្យាក្នុងកម្មវិធីរុករកនេះ' : 'រកមិនឃើញកិច្ចសន្យា');
+    add(box, 'b', localMiss ? 'Contract not found in this browser' : 'Contract not found');
+    add(box, 'small', localMiss
+      ? 'សូមបើកតំណពីកិច្ចសន្យាដើម ក្នុងកម្មវិធីរុករកដែលបានប្រើដើម្បីចុះហត្ថលេខា។ / Open the original link in the browser where the demo contract was signed.'
+      : 'សូមស្កេនកូដលើកិច្ចសន្យាដើមម្តងទៀត។ / Check the QR on the original contract.');
+  } else {
+    add(box, 'b', 'មិនអាចពិនិត្យកិច្ចសន្យាបាននៅពេលនេះ'); add(box, 'b', 'Contract check unavailable');
+    const retry = add(box, 'button', 'ព្យាយាមម្តងទៀត / Try again');
+    retry.type = 'button';
+    retry.onclick = checkContract;
+  }
 }
 
-const q = new URLSearchParams(location.search);
-fetch(`/api/verify?r=${encodeURIComponent(q.get('r') || '')}&k=${encodeURIComponent(q.get('k') || '')}`)
-  .then(r => (r.ok ? r.json() : Promise.reject(r.status))).then(show).catch(fail);
+async function checkContract() {
+  const query = new URLSearchParams(location.search);
+  if (!query.get('r') || !query.get('k')) { showError(404); return; }
+  document.querySelector('main').replaceChildren(el('p', 'កំពុងពិនិត្យ… / Checking…'));
+  try {
+    const response = await fetch(`/api/verify?r=${encodeURIComponent(query.get('r'))}&k=${encodeURIComponent(query.get('k'))}`);
+    if (response.ok) show(await response.json());
+    else showError(response.status);
+  } catch {
+    showError();
+  }
+}
+
+checkContract();

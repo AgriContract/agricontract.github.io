@@ -11,6 +11,84 @@ table { width: 100%; border-collapse: collapse; margin: 6px 0 12px; } th, td { b
 .badge { display: inline-block; border: 1px solid #779585; border-radius: 4px; padding: 3px 6px; } .flag { border-left: 3px solid #9b8b60; padding: 4px 8px; margin: 7px 0; break-inside: avoid; } .source { font-size: 10px; color: #53635a; overflow-wrap: anywhere; }
 .toolbar { max-width: 210mm; margin: 12px auto; display: flex; gap: 12px; align-items: center; } .lang-switch { margin-left: auto; padding: 8px 14px; border: 1px solid #aebcb3; border-radius: 4px; color: #172b23; text-decoration: none; background: white; } button { padding: 8px 14px; font: inherit; cursor: pointer; } .error { color: #9a2525; }
 .verify-box { display: flex; gap: 12px; align-items: center; margin-top: 10px; padding: 8px; border: 1px solid #aebcb3; border-radius: 4px; break-inside: avoid; }
-.verify-box .qr { width: 32mm; height: 32mm; flex: none; } .verify-box strong { display: block; margin-bottom: 3px; }
+.verify-box .qr { width: 32mm; height: 32mm; flex: none; } .verify-link { color: #184d39; font-weight: 700; }
+.farm-list main { line-height: 1.55; overflow-wrap: anywhere; }
+.farm-list header { break-inside: avoid; }
+.farm-list tbody th { background: transparent; }
+@media screen and (max-width: 600px) {
+  .farm-list main { padding: 15px; }
+  .farm-table { overflow-x: auto; }
+  .farm-table table { min-width: 480px; }
+}
+@media print { #browser-demo-note details, .farm-list #browser-demo-note { display: none; } }
 @page { size: A4; margin: 10mm; }
 @media print { body { background: white; } main { padding: 0; margin: 0; max-width: none; } .toolbar { display: none; } .contract-page { break-after: page; } .bank-contract { break-before: page; } .contract-page:last-child { break-after: auto; } }
+
+/* The contract and its negotiation record are separate sheets in preview and print. */
+.contract-page {
+  color: #172e25;
+  font: 14px/1.48 -apple-system, BlinkMacSystemFont, "Segoe UI", "Khmer Sangam MN", "Noto Sans Khmer", sans-serif;
+  overflow-wrap: anywhere;
+}
+:lang(km) .contract-page { font-family: "Khmer Sangam MN", "Noto Sans Khmer", sans-serif; line-height: 1.65; }
+.contract-preview main { padding: 0; background: transparent; }
+.contract-preview .contract-sheet, .contract-preview .negotiation-appendix {
+  padding: 10mm 12mm;
+  background: white;
+  box-shadow: 0 1px 5px #18352925;
+}
+.negotiation-appendix { margin-top: 20px; }
+.document-heading { border-bottom: 2px solid #275e49; padding-bottom: 10px; }
+.document-heading h1, .document-heading h2 { font-size: 23px; line-height: 1.35; margin: 0; text-align: center; }
+.document-heading .meta { font-size: 0.92em; color: #43584e; margin: 5px 0 0; }
+.contract-sheet .document-heading {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) 32px;
+  column-gap: 6px;
+  align-items: start;
+}
+.contract-sheet .document-heading h1 { grid-area: 1 / 2; }
+.contract-logo { grid-area: 1 / 3; width: 32px; height: 32px; }
+.contract-sheet .document-heading .meta { grid-column: 1 / -1; }
+.contract-clause {
+  display: grid;
+  grid-template-columns: 24% minmax(0, 1fr);
+  gap: 14px;
+  border-bottom: 1px solid #cbd5cf;
+  padding: 8px 0;
+  break-inside: avoid;
+}
+.contract-clause h2, .signing-party h3, .history-entry h3 { font-size: 1em; margin: 0; color: #184d39; }
+.contract-clause p, .signing-party p { margin: 0; }
+.contract-clause p, .history-entry p { white-space: pre-line; }
+.contract-signing { margin-top: 14px; break-inside: avoid; }
+.contract-signing h2 { font-size: 1.25em; margin: 0 0 6px; }
+.party-signatures { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.signing-party, .initiator { background: #f3f7f4; border-left: 3px solid #66917a; padding: 8px 12px; }
+.field-label, .signed-at, .event-byline { color: #465c51; font-size: 0.9em; }
+.field-label { display: block; }
+.signing-party h3 { margin-bottom: 5px; }
+.signing-party .signature-mark { display: block; width: 33mm; max-width: 100%; color: #102f37; }
+.signing-party .signed-at { margin-top: 5px; }
+.contract-sheet .verify-box { border-width: 1px 0 0; border-radius: 0; padding: 6px 0 0; }
+.contract-sheet .qr { width: 25mm; height: 25mm; }
+.initiator { margin: 12px 0; }
+.history-entry { break-inside: avoid; padding: 7px 0; border-bottom: 1px solid #cbd5cf; }
+.history-entry p { margin: 3px 0 0; }
+@media screen and (max-width: 600px) {
+  .contract-preview main { margin: 0; }
+  .contract-preview .toolbar { padding: 0 16px; }
+  .contract-preview .contract-sheet, .contract-preview .negotiation-appendix { padding: 22px 16px; }
+  .contract-page { font-size: 15px; }
+  .contract-clause, .party-signatures { grid-template-columns: 1fr; }
+  .contract-clause { gap: 3px; padding: 10px 0; }
+}
+@media print {
+  .contract-page { font-size: 10pt; line-height: 1.4; }
+  :lang(km) .contract-page { line-height: 1.55; }
+  .contract-preview .contract-sheet, .contract-preview .negotiation-appendix { padding: 0; box-shadow: none; }
+  .document-heading { padding-bottom: 2mm; }
+  .contract-clause { padding: 1.5mm 0; }
+  .contract-signing { margin-top: 3mm; }
+  .negotiation-appendix { break-before: page; margin-top: 0; }
+}
