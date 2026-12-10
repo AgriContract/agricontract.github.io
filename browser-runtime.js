@@ -1,8 +1,11 @@
 'use strict';
 (() => {
   const base = '/';
+  // Where the app's scripts and demo data are downloaded from (a CDN copy when published).
+  const assets = new URL(base, location.href).href;
   const networkFetch = window.fetch.bind(window);
-  const worker = new Worker(base + 'browser-worker.js');
+  const workerSource = 'self.AGRI_ASSETS=' + JSON.stringify(assets) + ';importScripts(' + JSON.stringify(assets + 'browser-worker.js') + ');';
+  const worker = new Worker(URL.createObjectURL(new Blob([workerSource], {type:'text/javascript'})));
   const pending = new Map();
   let nextId = 1;
   let showProgress = () => {};
@@ -76,12 +79,12 @@
     showProgress=step=>{const bar=loading.querySelector('#demo-progress'),label=loading.querySelector('#demo-step'); if(bar&&steps[step]){bar.style.width=steps[step][0];label.textContent=steps[step][1];}};
     // Download the app's own scripts while Python loads; they run in order once it is ready.
     for(const src of (document.body.dataset.demoScripts||'').split(',').filter(Boolean)) {
-      const link=document.createElement('link');link.rel='preload';link.as='script';link.href=base+src;document.head.append(link);
+      const link=document.createElement('link');link.rel='preload';link.as='script';link.href=assets+src;document.head.append(link);
     }
     try {
       await ready; await database;
       for(const src of (document.body.dataset.demoScripts||'').split(',').filter(Boolean)) {
-        await new Promise((resolve,reject)=>{const script=document.createElement('script');script.src=base+src;script.onload=resolve;script.onerror=reject;document.body.append(script);});
+        await new Promise((resolve,reject)=>{const script=document.createElement('script');script.src=assets+src;script.onload=resolve;script.onerror=reject;document.body.append(script);});
       }
       if(document.body.dataset.printKind) {
         const kind=document.body.dataset.printKind;

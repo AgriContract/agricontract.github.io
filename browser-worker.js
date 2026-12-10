@@ -1,7 +1,7 @@
 'use strict';
 let runtime;
 // Start downloading the demo data at once, in parallel with the Python runtime.
-const packPromise = fetch(new URL('browser-package.json', self.location.href)).then(response => {
+const packPromise = fetch(new URL('browser-package.json', self.AGRI_ASSETS || self.location.href)).then(response => {
   if (!response.ok) throw new Error('Could not download demo data');
   return response.json();
 });
