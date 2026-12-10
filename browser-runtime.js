@@ -5,7 +5,9 @@
   const worker = new Worker(base + 'browser-worker.js');
   const pending = new Map();
   let nextId = 1;
+  let showProgress = () => {};
   worker.onmessage = ({data}) => {
+    if (data.progress) { showProgress(data.progress); return; }
     const entry = pending.get(data.id); if (!entry) return;
     pending.delete(data.id);
     data.error ? entry.reject(new Error(data.error)) : entry.resolve(data);
@@ -68,8 +70,14 @@
   async function start() {
     const loading=document.createElement('div');
     loading.style.cssText='position:fixed;inset:0;background:#f5f3ec;z-index:9999;display:grid;place-content:center;text-align:center;padding:24px;font:18px/1.6 system-ui;color:#174632';
-    loading.innerHTML='<h1>AgriContract</h1><p>Opening your demo…<br><small>The first visit downloads the app runtime. Please wait.</small></p>';
+    loading.innerHTML='<h1>AgriContract</h1><p>Opening the app…</p><div style="width:min(260px,70vw);height:8px;margin:6px auto 10px;background:#dfe9df;border-radius:4px;overflow:hidden"><div id="demo-progress" style="height:100%;width:8%;background:#2e7d4f;border-radius:4px;transition:width .6s ease"></div></div><small id="demo-step">Downloading (1/3)</small>';
     document.body.append(loading);
+    const steps={1:['8%','Downloading (1/3)'],2:['55%','Preparing (2/3)'],3:['85%','Starting (3/3)']};
+    showProgress=step=>{const bar=loading.querySelector('#demo-progress'),label=loading.querySelector('#demo-step'); if(bar&&steps[step]){bar.style.width=steps[step][0];label.textContent=steps[step][1];}};
+    // Download the app's own scripts while Python loads; they run in order once it is ready.
+    for(const src of (document.body.dataset.demoScripts||'').split(',').filter(Boolean)) {
+      const link=document.createElement('link');link.rel='preload';link.as='script';link.href=base+src;document.head.append(link);
+    }
     try {
       await ready; await database;
       for(const src of (document.body.dataset.demoScripts||'').split(',').filter(Boolean)) {

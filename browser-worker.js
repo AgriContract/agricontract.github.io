@@ -1,14 +1,21 @@
 'use strict';
 let runtime;
+// Start downloading the demo data at once, in parallel with the Python runtime.
+const packPromise = fetch(new URL('browser-package.json', self.location.href)).then(response => {
+  if (!response.ok) throw new Error('Could not download demo data');
+  return response.json();
+});
+packPromise.catch(() => {});
+const progress = step => self.postMessage({progress: step});
 self.onmessage = async ({data}) => {
   try {
     if (data.type === 'init') {
+      progress(1);
       importScripts('https://cdn.jsdelivr.net/pyodide/v0.27.7/full/pyodide.js');
       runtime = await loadPyodide({indexURL:'https://cdn.jsdelivr.net/pyodide/v0.27.7/full/'});
-      await runtime.loadPackage(['sqlite3', 'pycryptodome']);
-      const response = await fetch(new URL('browser-package.json', self.location.href));
-      if (!response.ok) throw new Error('Could not download demo data');
-      const pack = await response.json();
+      progress(2);
+      const [pack] = await Promise.all([packPromise, runtime.loadPackage(['sqlite3', 'pycryptodome'])]);
+      progress(3);
       for (const [path, content] of Object.entries(pack.files)) {
         runtime.FS.mkdirTree(path.slice(0, path.lastIndexOf('/')));
         runtime.FS.writeFile(path, content);
