@@ -505,7 +505,7 @@ textarea.in{width:100%;font-size:16px;padding:13px 14px;border-radius:12px;borde
 (() => {
   const base = '/';
   // Where the app's scripts and demo data are downloaded from (a CDN copy when published).
-  const assets = new URL(base, location.href).href;
+  const assets = 'https://cdn.jsdelivr.net/gh/AgriContract/agricontract.github.io@d1e425bfb1cccf93d1f79da9460661b20ff028a0/';
   const networkFetch = window.fetch.bind(window);
   const workerSource = 'self.AGRI_ASSETS=' + JSON.stringify(assets) + ';importScripts(' + JSON.stringify(assets + 'browser-worker.js') + ');';
   const worker = new Worker(URL.createObjectURL(new Blob([workerSource], {type:'text/javascript'})));
