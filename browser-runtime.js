@@ -66,16 +66,6 @@
   };
   window.agriBrowserReady = ready;
   async function start() {
-    const banner=document.createElement('div');
-    banner.id='browser-demo-note';
-    banner.style.cssText='padding:9px 14px;background:#e7f3eb;color:#174632;font:13px/1.4 system-ui;text-align:center';
-    banner.textContent='Browser demo · Fictional records saved on this device · No shared accounts between devices';
-    const help=document.createElement('details');
-    const summary=document.createElement('summary');summary.textContent='Demo logins';
-    const instructions=document.createElement('div');
-    instructions.textContent='processor / coopa / coopb · Password: demo1234 · Signing PIN: 1111 / 2222 / 3333';
-    help.append(summary,instructions);banner.append(help);
-    document.body.prepend(banner);
     const loading=document.createElement('div');
     loading.style.cssText='position:fixed;inset:0;background:#f5f3ec;z-index:9999;display:grid;place-content:center;text-align:center;padding:24px;font:18px/1.6 system-ui;color:#174632';
     loading.innerHTML='<h1>AgriContract</h1><p>Opening your demo…<br><small>The first visit downloads the app runtime. Please wait.</small></p>';
